@@ -1,0 +1,41 @@
+# Smoke Test: Practice Mode — verify multi-episode transitions
+# Run: python -m src.training.train --config configs/smoke_test.yaml
+#
+# Runs 1024 steps in Practice Mode. Each episode = 200 steps (~20 sec).
+# Should complete 5+ episodes and 2 PPO updates.
+
+training:
+  total_timesteps: 1024
+  learning_rate: 2.5e-4
+  n_steps: 512
+  batch_size: 64
+  n_epochs: 4
+  gamma: 0.99
+  clip_range: 0.2
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  policy: MlpPolicy
+  device: cpu
+
+environment:
+  player_idx: 1
+  frame_skip: 6
+  max_steps_per_round: 200    # ~20 seconds per episode
+  mode: practice
+
+reward:
+  health_delta_scale: 0.0     # Disabled — health recovers too fast in Practice
+  hit_damage_bonus: 1.0       # Primary signal: per-hit damage from 0x360
+  ko_bonus: 0.0               # No KO in Practice Mode
+  round_win_bonus: 0.0        # No rounds
+  round_loss_penalty: 0.0     # No rounds
+  combo_hit_bonus: 0.0
+  block_bonus: 0.05           # Small bonus for blocking
+  time_penalty: 0.0           # No time penalty in Practice
+  shaping_weight: 1.0
+
+checkpointing:
+  save_dir: results/models
+  save_freq: 10000
+  log_dir: results/logs

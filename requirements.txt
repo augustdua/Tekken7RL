@@ -1,0 +1,26 @@
+# Core RL
+stable-baselines3[extra]
+sb3-contrib
+gymnasium
+
+# Deep learning (CUDA 12.1 — install separately if needed:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# )
+torch
+torchvision
+
+# Virtual gamepad (requires ViGEm Bus Driver)
+vgamepad
+
+# Config & logging
+pyyaml
+tensorboard
+
+# Utilities
+numpy
+opencv-python
+mss
+psutil
+
+# Testing
+pytest

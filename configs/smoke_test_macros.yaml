@@ -1,0 +1,46 @@
+# Smoke Test: Macro Actions — verify new 53-action movelist works
+# Run: python -m src.training.train --config configs/smoke_test_macros.yaml
+#
+# Runs 2048 steps in Practice Mode (~4 episodes). Watch your character
+# execute EWGF, strings, combos, and varied moves.
+
+training:
+  total_timesteps: 2048
+  learning_rate: 2.5e-4
+  n_steps: 1024
+  batch_size: 64
+  n_epochs: 4
+  gamma: 0.99
+  clip_range: 0.2
+  ent_coef: 0.02
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  policy: MlpPolicy
+  device: cpu
+
+environment:
+  player_idx: 1
+  frame_skip: 6
+  max_steps_per_round: 300
+  mode: practice
+
+reward:
+  health_delta_scale: 0.0
+  hit_damage_bonus: 1.0
+  ko_bonus: 0.0
+  round_win_bonus: 0.0
+  round_loss_penalty: 0.0
+  combo_hit_bonus: 0.0
+  block_bonus: 0.05
+  time_penalty: 0.0
+  proximity_bonus: 0.01
+  proximity_range: 300.0
+  combo_hit_scale: 0.05
+  combo_finish_bonus: 0.15
+  combo_window: 8
+  shaping_weight: 1.0
+
+checkpointing:
+  save_dir: results/models
+  save_freq: 10000
+  log_dir: results/logs

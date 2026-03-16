@@ -1,0 +1,58 @@
+# PPO_12 Recurrent: LSTM-based PPO for temporal reasoning
+# The LSTM hidden state lets the agent remember recent move sequences,
+# track combo state, and learn frame-dependent strategies (e.g. whiff
+# punishing, recognising opponent patterns, executing multi-hit strings).
+#
+# Action space: ~103 actions (full Kazuya movelist + combos)
+#
+# Run: python -m src.training.train --config configs/ppo12_recurrent.yaml
+
+training:
+  total_timesteps: 500000
+  learning_rate: 2.5e-4
+  n_steps: 2048
+  batch_size: 64              # RecurrentPPO processes sequences; smaller batch OK
+  n_epochs: 10
+  gamma: 0.99
+  clip_range: 0.2
+  ent_coef: 0.12              # High entropy — force exploration across ~103 actions
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  device: cpu
+
+  # Recurrent PPO settings
+  use_recurrent: true
+  lstm_hidden_size: 128       # LSTM hidden state size (128 is good default)
+  n_lstm_layers: 1            # Single layer; 2 layers doubles params, rarely needed
+
+environment:
+  player_idx: 1
+  frame_skip: 6
+  max_steps_per_round: 500
+  mode: practice
+
+reward:
+  health_delta_scale: 3.0
+  hit_damage_bonus: 1.0
+  damage_taken_multiplier: 1.5
+  ko_bonus: 0.0
+  round_win_bonus: 0.0
+  round_loss_penalty: 0.0
+  combo_hit_bonus: 0.0
+  block_bonus: 0.0
+  time_penalty: -0.003
+  proximity_bonus: 0.005
+  proximity_range: 300.0
+  combo_hit_scale: 0.02
+  combo_finish_bonus: 0.05
+  combo_window: 8
+  simulated_ko_threshold: 170
+  simulated_win_bonus: 5.0
+  simulated_loss_penalty: -3.0
+  diversity_bonus: 0.02
+  shaping_weight: 1.0
+
+checkpointing:
+  save_dir: results/models
+  save_freq: 50000
+  log_dir: results/logs

@@ -1,0 +1,56 @@
+# PPO_12 with Frame Stacking — 2M timesteps, 103 actions
+# Frame stacking (4 frames) gives the MLP temporal context:
+#   - See velocity/acceleration of health, distance, move timers
+#   - Detect opponent patterns (repeated attacks, recovery windows)
+#   - Track combo progress implicitly
+# Much cheaper than LSTM with similar temporal awareness.
+#
+# Run: python -m src.training.train --config configs/ppo12_framestack.yaml
+
+training:
+  total_timesteps: 2000000
+  learning_rate: 2.5e-4
+  n_steps: 2048
+  batch_size: 128
+  n_epochs: 10
+  gamma: 0.99
+  clip_range: 0.2
+  ent_coef: 0.08              # High entropy for 103 actions; slightly lower than 0.12
+                               # since 2M steps gives more time to explore naturally
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  policy: MlpPolicy
+  device: auto
+  frame_stack: 4              # Stack last 4 obs → 160-dim input
+
+environment:
+  player_idx: 1
+  frame_skip: 6
+  max_steps_per_round: 500
+  mode: practice
+
+reward:
+  health_delta_scale: 3.0
+  hit_damage_bonus: 1.0
+  damage_taken_multiplier: 1.5
+  ko_bonus: 0.0
+  round_win_bonus: 0.0
+  round_loss_penalty: 0.0
+  combo_hit_bonus: 0.0
+  block_bonus: 0.0
+  time_penalty: -0.003
+  proximity_bonus: 0.005
+  proximity_range: 300.0
+  combo_hit_scale: 0.02
+  combo_finish_bonus: 0.05
+  combo_window: 8
+  simulated_ko_threshold: 170
+  simulated_win_bonus: 5.0
+  simulated_loss_penalty: -3.0
+  diversity_bonus: 0.02
+  shaping_weight: 1.0
+
+checkpointing:
+  save_dir: results/models
+  save_freq: 100000            # Save every 100k (20 checkpoints over 2M)
+  log_dir: results/logs
